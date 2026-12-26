@@ -1,9 +1,19 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { TravelProvider } from './context/TravelContext';
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from 'react-router-dom';
+
+import { TravelProvider, useTravel } from './context/TravelContext';
+
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ToastContainer from './components/ToastContainer';
 import ScrollToTop from './components/ScrollToTop';
+import AdminRoute from './components/AdminRoute';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -20,49 +30,139 @@ import MyBookings from './pages/MyBookings';
 import Checkout from './pages/Checkout';
 import BookingConfirmation from './pages/BookingConfirmation';
 import AdminDashboard from './pages/AdminDashboard';
-import AdminRoute from "./components/AdminRoute";
 
+// Dashboard Redirect
+function DashboardRedirect() {
+  const { user } = useTravel();
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (
+    user.role === 'Admin' &&
+    user.email === 'admin@travelai.app'
+  ) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return <TravelerDashboard />;
+}
+
+// App Layout
 function AppLayout() {
   const { pathname } = useLocation();
-  const isDashboardRoute = ['/dashboard', '/my-trips', '/my-bookings', '/admin'].some(
-    (p) => pathname.startsWith(p)
-  );
+
+  const isDashboardRoute = [
+    '/dashboard',
+    '/my-trips',
+    '/my-bookings',
+    '/admin',
+  ].some((path) => pathname.startsWith(path));
+
   const isAuthRoute = ['/login', '/register'].includes(pathname);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <ScrollToTop />
+
       <Navbar />
+
       <div style={{ flex: 1 }}>
         <Routes>
+          {/* Home */}
           <Route path="/" element={<Home />} />
+
+          {/* Authentication */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/destinations" element={<ExploreDestinations />} />
-          <Route path="/destinations/:id" element={<DestinationDetails />} />
+
+          {/* Destinations */}
+          <Route
+            path="/destinations"
+            element={<ExploreDestinations />}
+          />
+
+          <Route
+            path="/destinations/:id"
+            element={<DestinationDetails />}
+          />
+
+          {/* Trip Planner */}
           <Route path="/planner" element={<TripPlanner />} />
-          <Route path="/itinerary" element={<GeneratedItinerary />} />
-          <Route path="/itinerary/:id" element={<GeneratedItinerary />} />
+
+          <Route
+            path="/itinerary"
+            element={<GeneratedItinerary />}
+          />
+
+          <Route
+            path="/itinerary/:id"
+            element={<GeneratedItinerary />}
+          />
+
+          {/* Hotels and Activities */}
           <Route path="/hotels" element={<Hotels />} />
           <Route path="/activities" element={<Activities />} />
-          <Route path="/dashboard" element={<TravelerDashboard />} />
+
+          {/* Traveler Dashboard */}
+          <Route
+            path="/dashboard"
+            element={<DashboardRedirect />}
+          />
+
           <Route path="/my-trips" element={<MyTrips />} />
-          <Route path="/my-bookings" element={<MyBookings />} />
+
+          <Route
+            path="/my-bookings"
+            element={<MyBookings />}
+          />
+
+          {/* Checkout */}
           <Route path="/checkout" element={<Checkout />} />
-          <Route path="/booking-confirmation" element={<BookingConfirmation />} />
-          <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
+
+          <Route
+            path="/booking-confirmation"
+            element={<BookingConfirmation />}
+          />
+
+          <Route
+            path="/booking-confirmation/:bookingId"
+            element={<BookingConfirmation />}
+          />
+
+          {/* Admin Dashboard */}
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<AdminDashboard />} />
+            <Route
+              path="/admin"
+              element={<AdminDashboard />}
+            />
           </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
+
+          {/* Invalid Routes */}
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
         </Routes>
       </div>
+
+      {/* Footer */}
       {!isDashboardRoute && !isAuthRoute && <Footer />}
+
+      {/* Toast Notifications */}
       <ToastContainer />
     </div>
   );
 }
 
+// Main App
 export default function App() {
   return (
     <TravelProvider>

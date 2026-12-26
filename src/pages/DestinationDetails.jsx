@@ -1,26 +1,18 @@
+import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Coins,
-  Globe,
-  Heart,
-  MapPin,
-  Sparkles,
-  Star,
-  Sun,
-  Plane,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Heart, MapPin, Sparkles, Star } from 'lucide-react';
 import { DESTINATIONS, HOTELS, ACTIVITIES } from '../services/mockData';
 import { useTravel } from '../context/TravelContext';
 import HotelCard from '../components/HotelCard';
 import ActivityCard from '../components/ActivityCard';
 
+const TABS = ['Overview', 'Stays', 'Experiences', 'Budget'];
+
 export default function DestinationDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { favorites, toggleFavorite, createItinerary } = useTravel();
+  const [tab, setTab] = useState('Overview');
 
   const destination = DESTINATIONS.find((d) => d.id === id) || DESTINATIONS[0];
   const isFav = favorites.includes(destination.id);
@@ -39,217 +31,117 @@ export default function DestinationDetails() {
     navigate('/itinerary');
   };
 
+  const facts = [
+    ['Best time', destination.bestTime],
+    ['Climate', destination.climate],
+    ['Currency', destination.currency],
+    ['Language', destination.language],
+  ];
+
+  const budgets = [
+    ['Budget', destination.dailyBudget.budget, 'Guesthouses, local cafés, public transit'],
+    ['Moderate', destination.dailyBudget.moderate, '4-star stays, guided tours, waterfront dining'],
+    ['Luxury', destination.dailyBudget.luxury, '5-star resorts, private transfers, tasting menus'],
+  ];
+
+  const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 };
+
   return (
     <div className="fade-in">
-      <div className="detail-hero">
-        <img src={destination.image} alt={destination.name} />
-        <div className="detail-hero-overlay">
-          <div className="container">
-            <Link
-              to="/destinations"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                color: '#e0f2fe',
-                fontSize: 14,
-                fontWeight: 600,
-                marginBottom: 16,
-              }}
-            >
-              <ArrowLeft size={16} />
-              Back to Destinations
-            </Link>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ display: 'flex', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-                  <span className="badge badge-glass">{destination.category}</span>
-                  <span className="badge badge-solid-blue">
-                    <Star size={12} fill="#fff" /> {destination.rating.toFixed(1)} ({destination.reviews} reviews)
-                  </span>
-                </div>
-                <h1 style={{ color: '#fff', fontSize: 'clamp(2.2rem, 4vw, 3.2rem)', marginBottom: 6 }}>
-                  {destination.name}
-                </h1>
-                <p style={{ color: 'rgba(219,234,254,0.92)', fontSize: 16.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin size={17} /> {destination.country} • {destination.region}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline-white"
-                onClick={() => toggleFavorite(destination.id, destination.name)}
-              >
-                <Heart size={17} fill={isFav ? '#ef4444' : 'none'} color={isFav ? '#fca5a5' : '#fff'} />
-                {isFav ? 'Saved to Wishlist' : 'Save Destination'}
-              </button>
-            </div>
+      <div className="container" style={{ paddingTop: 24, paddingBottom: 56 }}>
+        <Link to="/destinations" style={{ ...row, display: 'inline-flex', gap: 6, marginBottom: 16, fontWeight: 600 }}>
+          <ArrowLeft size={16} /> Back to Destinations
+        </Link>
+
+        {/* Hero */}
+        <div style={{ position: 'relative', height: 420, borderRadius: 24, overflow: 'hidden' }}>
+          <img src={destination.image} alt={destination.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', textAlign: 'center', padding: 32, paddingBottom: 72, background: 'linear-gradient(transparent 30%, rgba(8,20,50,0.85))', color: '#fff' }}>
+            <h1 style={{ color: '#fff', fontSize: 'clamp(2.4rem, 6vw, 4rem)' }}>{destination.name}</h1>
+            <p style={{ ...row, justifyContent: 'center' }}>
+              <span><MapPin size={15} /> {destination.country}, {destination.region}</span>
+              <span><Star size={15} fill="#fff" /> {destination.rating.toFixed(1)} ({destination.reviews} reviews)</span>
+              <span>{destination.category}</span>
+            </p>
           </div>
         </div>
+
+        {/* Booking bar, overlaps the hero */}
+        <div className="card card-body" style={{ ...row, position: 'relative', justifyContent: 'space-between', margin: '-40px auto 32px', width: '92%', padding: 20, boxShadow: 'var(--shadow-md)' }}>
+          <div><small>From</small><div><strong style={{ fontSize: 26 }}>${destination.priceFrom.toLocaleString()}</strong> / person</div></div>
+          <div><small>Duration</small><div><strong>{destination.recommendedDays} days</strong></div></div>
+          <div><small>Flight estimate</small><div><strong>{destination.flightEstimate}</strong></div></div>
+          <div style={{ ...row, gap: 10 }}>
+            <button type="button" className="btn btn-outline" onClick={() => toggleFavorite(destination.id, destination.name)}>
+              <Heart size={17} fill={isFav ? '#ef4444' : 'none'} /> {isFav ? 'Saved' : 'Save'}
+            </button>
+            <Link to={`/planner?destination=${destination.id}`} className="btn btn-outline">Customize</Link>
+            <button type="button" className="btn btn-primary" onClick={handlePlanThisTrip}>
+              <Sparkles size={17} /> Generate AI Itinerary
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div style={{ ...row, justifyContent: 'center', gap: 8, marginBottom: 28 }}>
+          {TABS.map((t) => (
+            <button key={t} type="button" aria-pressed={tab === t} className={`btn ${tab === t ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'Overview' && (
+          <div className="grid-2" style={{ gap: 40 }}>
+            <div>
+              <h2 style={{ fontSize: 22, marginBottom: 12 }}>About {destination.name}</h2>
+              <p style={{ lineHeight: 1.75, marginBottom: 24 }}>{destination.description}</p>
+              {facts.map(([label, value]) => (
+                <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '12px 0', borderTop: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>{label}</span>
+                  <strong style={{ textAlign: 'right' }}>{value}</strong>
+                </div>
+              ))}
+            </div>
+            <div>
+              <h2 style={{ fontSize: 22, marginBottom: 12 }}>Highlights</h2>
+              {destination.highlights.map((h) => (
+                <div key={h} style={{ ...row, flexWrap: 'nowrap', gap: 12, padding: '14px 0', borderBottom: '1px solid var(--border)' }}>
+                  <CheckCircle2 size={18} color="var(--primary-600)" style={{ flexShrink: 0 }} />
+                  <strong>{h}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'Stays' && (
+          <div className="grid-3">
+            {(localHotels.length ? localHotels : HOTELS.slice(0, 3)).map((hotel) => (
+              <HotelCard key={hotel.id} hotel={hotel} />
+            ))}
+          </div>
+        )}
+
+        {tab === 'Experiences' && (
+          <div className="grid-3">
+            {(localActivities.length ? localActivities : ACTIVITIES.slice(0, 3)).map((activity) => (
+              <ActivityCard key={activity.id} activity={activity} />
+            ))}
+          </div>
+        )}
+
+        {tab === 'Budget' && (
+          <div style={{ maxWidth: 720, margin: '0 auto' }}>
+            {budgets.map(([tier, amount, desc]) => (
+              <div key={tier} className="card card-body" style={{ ...row, justifyContent: 'space-between', padding: 20, marginBottom: 12 }}>
+                <div><strong>{tier}</strong><p style={{ color: 'var(--text-muted)' }}>{desc}</p></div>
+                <strong style={{ fontSize: 24 }}>${amount} / day</strong>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-
-      <section className="section-sm">
-        <div className="container">
-          <div className="detail-layout">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-              {/* Overview */}
-              <div className="card card-body" style={{ padding: 28 }}>
-                <h2 style={{ fontSize: 22, marginBottom: 12 }}>About {destination.name}</h2>
-                <p style={{ color: 'var(--text-body)', lineHeight: 1.75, marginBottom: 24 }}>
-                  {destination.description}
-                </p>
-
-                <div className="grid-4" style={{ gap: 14 }}>
-                  {[
-                    { icon: Calendar, label: 'Best Time', value: destination.bestTime },
-                    { icon: Sun, label: 'Avg Climate', value: destination.climate },
-                    { icon: Coins, label: 'Currency', value: destination.currency },
-                    { icon: Globe, label: 'Language', value: destination.language },
-                  ].map((info) => {
-                    const Icon = info.icon;
-                    return (
-                      <div
-                        key={info.label}
-                        style={{
-                          padding: 14,
-                          borderRadius: 'var(--radius-md)',
-                          background: 'var(--primary-50)',
-                          border: '1px solid var(--primary-100)',
-                        }}
-                      >
-                        <Icon size={17} color="var(--primary-600)" style={{ marginBottom: 6 }} />
-                        <div style={{ fontSize: 11.5, color: 'var(--text-subtle)', fontWeight: 700, textTransform: 'uppercase' }}>
-                          {info.label}
-                        </div>
-                        <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-heading)' }}>
-                          {info.value}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Highlights */}
-              <div className="card card-body" style={{ padding: 28 }}>
-                <h2 style={{ fontSize: 22, marginBottom: 16 }}>Signature Highlights</h2>
-                <div className="grid-2" style={{ gap: 14 }}>
-                  {destination.highlights.map((h) => (
-                    <div
-                      key={h}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 12,
-                        padding: 14,
-                        borderRadius: 'var(--radius-md)',
-                        background: 'var(--bg-page)',
-                        border: '1px solid var(--border)',
-                        fontWeight: 600,
-                        color: 'var(--text-heading)',
-                      }}
-                    >
-                      <CheckCircle2 size={18} color="var(--primary-600)" style={{ flexShrink: 0 }} />
-                      <span>{h}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Daily Budget Breakdown */}
-              <div className="card card-body" style={{ padding: 28 }}>
-                <h2 style={{ fontSize: 22, marginBottom: 16 }}>Estimated Daily Budget (per person)</h2>
-                <div className="grid-3" style={{ gap: 14 }}>
-                  {[
-                    { tier: 'Budget', amount: destination.dailyBudget.budget, desc: 'Boutique guesthouses, local cafés, public transit' },
-                    { tier: 'Moderate', amount: destination.dailyBudget.moderate, desc: '4-star stays, guided tours, waterfront dining' },
-                    { tier: 'Luxury', amount: destination.dailyBudget.luxury, desc: '5-star resorts, private transfers, tasting menus' },
-                  ].map((b) => (
-                    <div
-                      key={b.tier}
-                      style={{
-                        padding: 18,
-                        borderRadius: 'var(--radius-lg)',
-                        border: b.tier === 'Moderate' ? '1.5px solid var(--primary-500)' : '1px solid var(--border)',
-                        background: b.tier === 'Moderate' ? 'var(--primary-50)' : 'var(--white)',
-                      }}
-                    >
-                      <span className="badge badge-blue" style={{ marginBottom: 10 }}>{b.tier}</span>
-                      <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800, color: 'var(--primary-900)' }}>
-                        ${b.amount}<span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)' }}> / day</span>
-                      </div>
-                      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6 }}>{b.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Hotels */}
-              <div>
-                <h2 style={{ fontSize: 22, marginBottom: 16 }}>Recommended Stays in {destination.name}</h2>
-                <div className="grid-2">
-                  {(localHotels.length ? localHotels : HOTELS.slice(0, 2)).map((hotel) => (
-                    <HotelCard key={hotel.id} hotel={hotel} />
-                  ))}
-                </div>
-              </div>
-
-              {/* Activities */}
-              <div>
-                <h2 style={{ fontSize: 22, marginBottom: 16 }}>Top Experiences & Tours</h2>
-                <div className="grid-2">
-                  {(localActivities.length ? localActivities : ACTIVITIES.slice(0, 2)).map((activity) => (
-                    <ActivityCard key={activity.id} activity={activity} />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Sticky Action Card */}
-            <aside className="sticky-sidebar-card">
-              <div className="card card-body" style={{ padding: 26, boxShadow: 'var(--shadow-md)' }}>
-                <span className="badge badge-blue" style={{ marginBottom: 12 }}>
-                  <Sparkles size={12} /> AI Recommended
-                </span>
-                <div className="price-block" style={{ marginBottom: 18 }}>
-                  <span className="price-label">Packages starting from</span>
-                  <span className="price-value" style={{ fontSize: 32 }}>
-                    ${destination.priceFrom.toLocaleString()}
-                    <span> / person</span>
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', marginBottom: 20, fontSize: 14 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Ideal Duration</span>
-                    <strong>{destination.recommendedDays} Days</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Round-trip Flight Est.</span>
-                    <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                      <Plane size={14} color="var(--primary-600)" /> {destination.flightEstimate}
-                    </strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Traveler Rating</span>
-                    <strong>{destination.rating.toFixed(1)} / 5.0</strong>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <button type="button" onClick={handlePlanThisTrip} className="btn btn-primary btn-lg btn-block">
-                    <Sparkles size={17} />
-                    Generate AI Itinerary
-                  </button>
-                  <Link to={`/planner?destination=${destination.id}`} className="btn btn-outline btn-block">
-                    Customize in Planner
-                  </Link>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

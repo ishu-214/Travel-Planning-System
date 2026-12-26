@@ -1,0 +1,17 @@
+tokyo: https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg
+hotel-lagoon-haven: https://commons.wikimedia.org/wiki/File:Diamonds_Thudufushi_Beach_and_Water_Villas,_May_2017_-03.jpg
+hotel-alpine-crest: https://commons.wikimedia.org/wiki/File:Yonge_Street_August_2017_01.jpg
+hotel-goa: https://commons.wikimedia.org/wiki/File:The_Cape_Goa_resort_at_Cabo_de_Rama.jpg
+hotel-banff: https://commons.wikimedia.org/wiki/File:Collie_lodge,_Banff_-_geograph.org.uk_-_5769184.jpg
+hotel-tokyo: https://commons.wikimedia.org/wiki/File:Hotel_Okura_1_(2006.05).jpg
+hotel-singapore: https://commons.wikimedia.org/wiki/File:Cricket_match_and_Marina_Bay_Sands_Hotel_in_Singapore.jpg
+hotel-queenstown: https://commons.wikimedia.org/wiki/File:Empire_Hotel_Queenstown_20171121-051.jpg
+act-reef-dive: https://commons.wikimedia.org/wiki/File:Snorkeling_in_the_Indian_Ocean_in_the_Maldives..JPG
+act-alpine-rail: https://commons.wikimedia.org/wiki/File:Jungfraubahn_train_at_the_Kleine_Scheidegg_railway_station.jpg
+act-rice-wellness: https://commons.wikimedia.org/wiki/File:Rice_terraces,_Bali.jpg
+act-amalfi-lemon: https://commons.wikimedia.org/wiki/File:Cooking_Classes_-_Learn_the_art_of_making_pasta_from_scratch.jpg
+act-goa: https://commons.wikimedia.org/wiki/File:Nave_of_Bas%C3%ADlica_do_Bom_Jesus_do_Monte_(Braga)_58.jpg
+act-manali: https://commons.wikimedia.org/wiki/File:Solang_Valley,_Paragliding,_India.jpg
+act-banff: https://commons.wikimedia.org/wiki/File:Lake_Louise_obscured_by_wildfire_smoke,_Banff_National_Park,_Alberta,_Canada.jpg
+act-dubai: https://commons.wikimedia.org/wiki/File:Dubai_Desert_Safari_Liwa.jpg
+act-bora-bora: https://commons.wikimedia.org/wiki/File:Snorkeling_in_the_Green_Lagoon,_Bacuit_Bay.JPG

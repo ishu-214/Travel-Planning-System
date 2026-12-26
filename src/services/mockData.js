@@ -178,6 +178,69 @@ export const DESTINATIONS = [
   },
 ];
 
+// ---------- Extra destinations ----------
+// Sample data: prices, ratings and review counts are placeholders.
+const place = (id, name, country, region, category, rating, reviews, priceFrom, days, bestTime, climate, currency, language, [budget, moderate, luxury], flight, tagline, description, highlights) => ({
+  id, name, country, region, category, rating, reviews, priceFrom,
+  recommendedDays: days, bestTime, climate, currency, language,
+  dailyBudget: { budget, moderate, luxury },
+  flightEstimate: flight, tagline, description, highlights,
+});
+
+const EXTRA_DESTINATIONS = [
+  // Beach
+  place('phuket', 'Phuket', 'Thailand', 'Asia', 'Beach', 4.7, 1820, 690, 5, 'November – April', 'Tropical', 'THB', 'Thai', [45, 110, 280], '$350',
+    'Palm-lined beaches and limestone islands', 'Thailand’s largest island, known for warm water, island hopping and lively night markets.',
+    ['Phi Phi island tour', 'Old Phuket Town', 'Big Buddha viewpoint', 'Kata Beach']),
+  place('goa', 'Goa', 'India', 'Asia', 'Beach', 4.6, 2410, 320, 4, 'November – February', 'Tropical', 'INR', 'Konkani, English', [30, 75, 200], '$90',
+    'Golden sands, seafood and Portuguese heritage', 'A relaxed coastal state with beaches, old churches, spice farms and beach shacks.',
+    ['Palolem Beach', 'Old Goa churches', 'Dudhsagar Falls', 'Fontainhas walk']),
+
+  // Mountain
+  place('manali', 'Manali', 'India', 'Asia', 'Mountain', 4.7, 1960, 290, 5, 'March – June / Dec – Jan', 'Cool alpine', 'INR', 'Hindi', [25, 60, 160], '$110',
+    'Snow peaks, pine valleys and mountain cafés', 'A Himalayan town popular for trekking, snow sports and scenic drives.',
+    ['Solang Valley', 'Atal Tunnel', 'Hadimba Temple', 'Old Manali']),
+  place('banff', 'Banff', 'Canada', 'North America', 'Mountain', 4.9, 1540, 1350, 6, 'June – September', 'Cool alpine', 'CAD', 'English, French', [90, 190, 450], '$1,100',
+    'Turquoise lakes beneath the Rockies', 'Canada’s first national park, with glacier-fed lakes, wildlife and hiking trails.',
+    ['Lake Louise', 'Moraine Lake', 'Banff Gondola', 'Icefields Parkway']),
+
+  // City
+  place('tokyo', 'Tokyo', 'Japan', 'Asia', 'City', 4.9, 3120, 1100, 6, 'March – May / Oct – Nov', 'Temperate', 'JPY', 'Japanese', [70, 160, 420], '$750',
+    'Neon districts, quiet shrines and great food', 'A huge, efficient city where old temples sit beside modern towers.',
+    ['Shibuya Crossing', 'Senso-ji Temple', 'Tsukiji Outer Market', 'Meiji Shrine']),
+  place('singapore', 'Singapore', 'Singapore', 'Asia', 'City', 4.8, 2680, 780, 4, 'February – April', 'Tropical', 'SGD', 'English, Tamil', [70, 150, 380], '$280',
+    'Garden city with skyline views and hawker food', 'A clean, compact city-state that is easy to explore by metro.',
+    ['Gardens by the Bay', 'Marina Bay Sands', 'Sentosa Island', 'Little India']),
+
+  // Nature
+  place('munnar', 'Munnar', 'India', 'Asia', 'Nature', 4.7, 1730, 260, 3, 'September – March', 'Cool and misty', 'INR', 'Malayalam, Tamil', [25, 55, 140], '$80',
+    'Rolling tea gardens and misty hills', 'A Kerala hill station surrounded by tea estates, waterfalls and wildlife.',
+    ['Tea Museum', 'Eravikulam National Park', 'Mattupetty Dam', 'Top Station']),
+  place('queenstown', 'Queenstown', 'New Zealand', 'Oceania', 'Nature', 4.9, 1410, 1580, 6, 'December – February', 'Temperate', 'NZD', 'English', [85, 180, 430], '$1,200',
+    'Lakes, fjords and outdoor adventure', 'A lakeside town that is a base for hiking, bungee jumping and Milford Sound.',
+    ['Milford Sound', 'Lake Wakatipu', 'Skyline Gondola', 'Glenorchy drive']),
+
+  // Luxury
+  place('dubai', 'Dubai', 'UAE', 'Asia', 'Luxury', 4.8, 2890, 950, 5, 'November – March', 'Desert', 'AED', 'Arabic, English', [80, 200, 600], '$350',
+    'Skyscrapers, desert safaris and five-star stays', 'A modern city famous for luxury hotels, shopping and desert experiences.',
+    ['Burj Khalifa', 'Desert safari', 'Dubai Marina', 'Museum of the Future']),
+  place('bora-bora', 'Bora Bora', 'French Polynesia', 'South Pacific', 'Luxury', 5.0, 870, 2650, 6, 'May – October', 'Tropical', 'XPF', 'French, Tahitian', [200, 450, 1100], '$2,000',
+    'Overwater bungalows around a blue lagoon', 'A small Pacific island ringed by reef, loved by honeymooners.',
+    ['Lagoon cruise', 'Mount Otemanu', 'Matira Beach', 'Coral garden snorkeling']),
+];
+
+const CATEGORY_IMAGES = {
+  Beach: santoriniImg,
+  Luxury: maldivesImg,
+  Mountain: swissAlpsImg,
+  Nature: baliImg,
+  City: parisImg,
+};
+
+DESTINATIONS.push(
+  ...EXTRA_DESTINATIONS.map((p) => ({ ...p, image: CATEGORY_IMAGES[p.category], featured: false }))
+);
+
 export const HOTELS = [
   {
     id: 'hotel-aegean-blue',
@@ -271,6 +334,37 @@ export const HOTELS = [
   },
 ];
 
+// Sample hotels for the extra destinations
+[
+  ['phuket', 'Andaman Palm Resort', 'Beach Resort', 140, 4],
+  ['goa', 'Casa Palolem Shores', 'Beach Resort', 95, 4],
+  ['manali', 'Pinewood Valley Lodge', 'Mountain Lodge', 70, 4],
+  ['banff', 'Rockies Summit Lodge', 'Mountain Lodge', 320, 5],
+  ['tokyo', 'Shinjuku Sky Hotel', 'City Hotel', 210, 4],
+  ['singapore', 'Marina Garden Suites', 'City Hotel', 240, 5],
+  ['munnar', 'Tea Mist Retreat', 'Eco Resort', 65, 4],
+  ['queenstown', 'Lakeview Fern Lodge', 'Eco Resort', 260, 4],
+  ['dubai', 'Golden Dune Grand', 'City Luxury', 380, 5],
+  ['bora-bora', 'Blue Lagoon Villas', 'Overwater Villa', 850, 5],
+].forEach(([destinationId, name, type, pricePerNight, stars]) => {
+  const d = DESTINATIONS.find((x) => x.id === destinationId);
+  HOTELS.push({
+    id: `hotel-${destinationId}`,
+    name,
+    destinationId,
+    location: `${d.name}, ${d.country}`,
+    type,
+    rating: d.rating,
+    reviews: 200,
+    pricePerNight,
+    stars,
+    image: d.image,
+    featured: false,
+    amenities: ['Free Wi-Fi', 'Free Breakfast', 'Pool', 'Airport Transfer'],
+    description: `A comfortable ${type.toLowerCase()} for exploring ${d.name}.`,
+  });
+});
+
 export const ACTIVITIES = [
   {
     id: 'act-catamaran',
@@ -351,6 +445,35 @@ export const ACTIVITIES = [
     description: 'Craft handmade pasta and limoncello overlooking the sparkling Mediterranean from a cliffside terrace.',
   },
 ];
+
+// Sample activities for the extra destinations
+[
+  ['phuket', 'Phi Phi Island Boat Tour', 'Cruises', 'Full day', 65],
+  ['goa', 'Spice Farm & Old Goa Tour', 'Culture', '6 hours', 30],
+  ['manali', 'Solang Valley Adventure Day', 'Adventure', 'Full day', 40],
+  ['banff', 'Lake Louise & Moraine Lake Tour', 'Sightseeing', '8 hours', 120],
+  ['tokyo', 'Tsukiji Street Food Walk', 'Food & Drink', '3 hours', 85],
+  ['singapore', 'Gardens by the Bay Evening Tour', 'Sightseeing', '3 hours', 55],
+  ['munnar', 'Tea Estate Trail & Tasting', 'Wellness', '4 hours', 20],
+  ['queenstown', 'Milford Sound Scenic Cruise', 'Cruises', 'Full day', 170],
+  ['dubai', 'Desert Safari & Dinner', 'Adventure', '6 hours', 75],
+  ['bora-bora', 'Lagoon Snorkel Cruise', 'Cruises', '4 hours', 130],
+].forEach(([destinationId, title, category, duration, price]) => {
+  const d = DESTINATIONS.find((x) => x.id === destinationId);
+  ACTIVITIES.push({
+    id: `act-${destinationId}`,
+    title,
+    destinationId,
+    location: `${d.name}, ${d.country}`,
+    category,
+    duration,
+    rating: d.rating,
+    reviews: 150,
+    price,
+    image: d.image,
+    description: `${title}, a guided experience in ${d.name}.`,
+  });
+});
 
 export const INITIAL_TRIPS = [
   {
@@ -463,3 +586,23 @@ export const ADMIN_STATS = {
     { id: 'U-1038', name: 'Sofia Morales', email: 'sofia.m@example.com', trips: 5, spent: '$6,780', status: 'Active', joined: 'Dec 08, 2026' },
   ],
 };
+
+// ---------- Own photo for each item ----------
+// Put a file named after the item's id in assets/places, assets/hotels or assets/activities.
+// Items without a file keep their old image.
+const PHOTOS = import.meta.glob('../assets/{places,hotels,activities}/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+});
+
+const usePhotos = (folder, items) =>
+  items.forEach((item) => {
+    const match = Object.keys(PHOTOS).find((path) =>
+      path.startsWith(`../assets/${folder}/${item.id}.`)
+    );
+    if (match) item.image = PHOTOS[match];
+  });
+
+usePhotos('places', DESTINATIONS);
+usePhotos('hotels', HOTELS);
+usePhotos('activities', ACTIVITIES);
