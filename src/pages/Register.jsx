@@ -13,24 +13,36 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
 
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
     if (!name.trim() || !email.trim() || !password) {
       setError('Please complete all required fields.');
       return;
     }
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
     }
+
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
+
+    const result = register(name.trim(), email.trim(), password);
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+
     setError('');
-    register(name.trim(), email.trim());
-    navigate('/dashboard');
+    navigate('/dashboard', { replace: true });
   };
+
 
   return (
     <div className="auth-page fade-in">

@@ -21,6 +21,7 @@ export default function Login() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
 
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -31,13 +32,20 @@ export default function Login() {
       return;
     }
 
+    const result = login(normalizedEmail, password);
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+
     setError('');
 
-    const user = login(normalizedEmail, password);
+    const user = result.user;
 
     if (
-      user?.role === 'Admin' &&
-      user?.email === 'admin@travelai.app'
+      user.role === 'Admin' &&
+      user.email === 'admin@travelai.app'
     ) {
       navigate('/admin', { replace: true });
     } else {
