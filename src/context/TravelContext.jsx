@@ -122,30 +122,48 @@ export function TravelProvider({ children }) {
     );
   }, [user, favorites, trips, bookings, lastBooking]);
 
-  // Login
+  // Login - allow only registered accounts
   const login = useCallback(
-    (email, password, nameOverride) => {
+    (email, password) => {
       const normalizedEmail = email.trim().toLowerCase();
 
-      const isAdmin = normalizedEmail === 'admin@travelai.app';
+      let registeredUsers = [];
 
-      const displayName =
-        nameOverride ||
-        normalizedEmail
-          .split('@')[0]
-          .replace(/[._-]/g, ' ')
-          .replace(/\b\w/g, (c) => c.toUpperCase());
+      try {
+        registeredUsers = JSON.parse(
+          localStorage.getItem('travelRegisteredUsers') || '[]'
+        );
+      } catch {
+        registeredUsers = [];
+      }
+
+      const existingUser = registeredUsers.find(
+        (account) => account.email === normalizedEmail
+      );
+
+      if (!existingUser) {
+        return {
+          success: false,
+          message: 'Account not found. Please create an account first.',
+        };
+      }
+
+      if (existingUser.password !== password) {
+        return {
+          success: false,
+          message: 'Incorrect password. Please try again.',
+        };
+      }
 
       const nextUser = {
-        id: getUserId(normalizedEmail),
-        name: isAdmin ? (nameOverride || 'Morgan Hayes') : displayName,
-        email: normalizedEmail,
-        role: isAdmin ? 'Admin' : 'Traveler',
-        memberSince: 'December 2026',
-        tier: isAdmin ? 'Platform Admin' : 'Explorer Plus',
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        role: existingUser.role,
+        memberSince: existingUser.memberSince,
+        tier: existingUser.tier,
       };
 
-      // Load only this user's data
       loadUserData(nextUser.id);
 
       setUser(nextUser);
@@ -153,37 +171,84 @@ export function TravelProvider({ children }) {
 
       addToast(`Welcome back, ${nextUser.name}!`, 'success');
 
-      return nextUser;
+      return {
+        success: true,
+        user: nextUser,
+      };
     },
     [addToast, loadUserData]
   );
 
-  // Register
+
+  // Register - create a new account
   const register = useCallback(
-    (name, email) => {
+    (name, email, password) => {
       const normalizedEmail = email.trim().toLowerCase();
+
+      let registeredUsers = [];
+
+      try {
+        registeredUsers = JSON.parse(
+          localStorage.getItem('travelRegisteredUsers') || '[]'
+        );
+      } catch {
+        registeredUsers = [];
+      }
+
+      const alreadyExists = registeredUsers.some(
+        (account) => account.email === normalizedEmail
+      );
+
+      if (alreadyExists) {
+        return {
+          success: false,
+          message: 'This email is already registered. Please sign in.',
+        };
+      }
+
+      const isAdmin = normalizedEmail === 'admin@travelai.app';
 
       const nextUser = {
         id: getUserId(normalizedEmail),
-        name,
+        name: name.trim(),
         email: normalizedEmail,
-        role: 'Traveler',
+        password,
+        role: isAdmin ? 'Admin' : 'Traveler',
         memberSince: 'December 2026',
-        tier: 'Explorer',
+        tier: isAdmin ? 'Platform Admin' : 'Explorer',
       };
 
-      // Load data for this newly registered account
-      loadUserData(nextUser.id);
+      registeredUsers.push(nextUser);
 
-      setUser(nextUser);
-      localStorage.setItem('user', JSON.stringify(nextUser));
+      localStorage.setItem(
+        'travelRegisteredUsers',
+        JSON.stringify(registeredUsers)
+      );
+
+      const safeUser = {
+        id: nextUser.id,
+        name: nextUser.name,
+        email: nextUser.email,
+        role: nextUser.role,
+        memberSince: nextUser.memberSince,
+        tier: nextUser.tier,
+      };
+
+      loadUserData(safeUser.id);
+
+      setUser(safeUser);
+      localStorage.setItem('user', JSON.stringify(safeUser));
 
       addToast(`Account created! Welcome to TravelAI, ${name}.`, 'success');
 
-      return nextUser;
+      return {
+        success: true,
+        user: safeUser,
+      };
     },
     [addToast, loadUserData]
   );
+
 
   // Logout
   const logout = useCallback(() => {
