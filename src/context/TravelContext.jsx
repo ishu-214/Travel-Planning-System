@@ -1,23 +1,64 @@
 
-import { createContext, useContext, useState, useCallback } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+} from 'react';
+
 import { INITIAL_TRIPS, INITIAL_BOOKINGS, HOTELS } from '../services/mockData';
 import { generateAIItinerary } from '../services/aiPlanner';
 
 const TravelContext = createContext(null);
 
-export function TravelProvider({ children }) {
-  // Load logged-in user from localStorage
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('user')) || null;
-    } catch {
-      return null;
-    }
-  });
+// Generate a stable unique ID from email
+const getUserId = (email) => {
+  const normalizedEmail = email.trim().toLowerCase();
 
-  const [favorites, setFavorites] = useState(['santorini', 'maldives']);
-  const [trips, setTrips] = useState(INITIAL_TRIPS);
-  const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
+  if (normalizedEmail === 'admin@travelai.app') {
+    return 'USR-2041';
+  }
+
+  let hash = 0;
+
+  for (let i = 0; i < normalizedEmail.length; i++) {
+    hash = (hash * 31 + normalizedEmail.charCodeAt(i)) >>> 0;
+  }
+
+  return `USR-${hash}`;
+};
+
+// User-specific storage key
+const getUserStorageKey = (userId) => `travelData_${userId}`;
+
+const getUserData = (userId) => {
+  try {
+    const savedData = localStorage.getItem(getUserStorageKey(userId));
+
+    if (savedData) {
+      return JSON.parse(savedData);
+    }
+  } catch (error) {
+    console.error('Error loading user data:', error);
+  }
+
+  return {
+    favorites: [],
+    trips: [],
+    bookings: [],
+    lastBooking: null,
+  };
+};
+
+export function TravelProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  // These states will be loaded separately for each user
+  const [favorites, setFavorites] = useState([]);
+  const [trips, setTrips] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [lastBooking, setLastBooking] = useState(null);
 
   const [currentItinerary, setCurrentItinerary] = useState(() =>
     generateAIItinerary({
@@ -41,7 +82,6 @@ export function TravelProvider({ children }) {
     image: HOTELS[0].image,
   });
 
-  const [lastBooking, setLastBooking] = useState(INITIAL_BOOKINGS[0]);
   const [toasts, setToasts] = useState([]);
 
   // Toast notification
@@ -51,14 +91,43 @@ export function TravelProvider({ children }) {
     setToasts((prev) => [...prev, { id, message, type }]);
 
     setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
     }, 3200);
   }, []);
+
+  // Load this user's saved data
+  const loadUserData = useCallback((userId) => {
+    const data = getUserData(userId);
+
+    setFavorites(data.favorites || []);
+    setTrips(data.trips || []);
+    setBookings(data.bookings || []);
+    setLastBooking(data.lastBooking || null);
+  }, []);
+
+  // Save data separately for the logged-in user
+  useEffect(() => {
+    if (!user) return;
+
+    const userData = {
+      favorites,
+      trips,
+      bookings,
+      lastBooking,
+    };
+
+    localStorage.setItem(
+      getUserStorageKey(user.id),
+      JSON.stringify(userData)
+    );
+  }, [user, favorites, trips, bookings, lastBooking]);
 
   // Login
   const login = useCallback(
     (email, password, nameOverride) => {
       const normalizedEmail = email.trim().toLowerCase();
+
+      const isAdmin = normalizedEmail === 'admin@travelai.app';
 
       const displayName =
         nameOverride ||
@@ -67,27 +136,26 @@ export function TravelProvider({ children }) {
           .replace(/[._-]/g, ' ')
           .replace(/\b\w/g, (c) => c.toUpperCase());
 
-      const isAdmin = normalizedEmail.includes('admin');
-
       const nextUser = {
-        id: 'USR-2041',
-        name: displayName || 'Alex Mercer',
+        id: getUserId(normalizedEmail),
+        name: isAdmin ? (nameOverride || 'Morgan Hayes') : displayName,
         email: normalizedEmail,
         role: isAdmin ? 'Admin' : 'Traveler',
         memberSince: 'December 2026',
         tier: isAdmin ? 'Platform Admin' : 'Explorer Plus',
       };
 
-      setUser(nextUser);
+      // Load only this user's data
+      loadUserData(nextUser.id);
 
-      // Save user in localStorage
+      setUser(nextUser);
       localStorage.setItem('user', JSON.stringify(nextUser));
 
       addToast(`Welcome back, ${nextUser.name}!`, 'success');
 
       return nextUser;
     },
-    [addToast]
+    [addToast, loadUserData]
   );
 
   // Register
@@ -96,7 +164,7 @@ export function TravelProvider({ children }) {
       const normalizedEmail = email.trim().toLowerCase();
 
       const nextUser = {
-        id: `USR-${Math.floor(2100 + Math.random() * 800)}`,
+        id: getUserId(normalizedEmail),
         name,
         email: normalizedEmail,
         role: 'Traveler',
@@ -104,23 +172,28 @@ export function TravelProvider({ children }) {
         tier: 'Explorer',
       };
 
-      setUser(nextUser);
+      // Load data for this newly registered account
+      loadUserData(nextUser.id);
 
-      // Save registered user
+      setUser(nextUser);
       localStorage.setItem('user', JSON.stringify(nextUser));
 
       addToast(`Account created! Welcome to TravelAI, ${name}.`, 'success');
 
       return nextUser;
     },
-    [addToast]
+    [addToast, loadUserData]
   );
 
   // Logout
   const logout = useCallback(() => {
     setUser(null);
 
-    // Remove user from localStorage
+    setFavorites([]);
+    setTrips([]);
+    setBookings([]);
+    setLastBooking(null);
+
     localStorage.removeItem('user');
 
     addToast('You have been signed out.', 'info');
@@ -140,7 +213,7 @@ export function TravelProvider({ children }) {
         );
 
         return exists
-          ? prev.filter((x) => x !== id)
+          ? prev.filter((item) => item !== id)
           : [...prev, id];
       });
     },
@@ -161,11 +234,17 @@ export function TravelProvider({ children }) {
     [addToast]
   );
 
-  // Save Itinerary to My Trips
+  // Save itinerary to the current user's trips
   const saveItineraryToTrips = useCallback(
     (itinerary) => {
+      if (!user) {
+        addToast('Please login to save your trip.', 'error');
+        return null;
+      }
+
       const newTrip = {
-        id: `trip-${Date.now().toString().slice(-6)}`,
+        id: `trip-${Date.now()}`,
+        userId: user.id,
         title: itinerary.title,
         destinationId: itinerary.destination.id,
         destinationName: `${itinerary.destination.name}, ${itinerary.destination.country}`,
@@ -187,7 +266,7 @@ export function TravelProvider({ children }) {
 
       return newTrip;
     },
-    [addToast]
+    [user, addToast]
   );
 
   // Start Checkout
@@ -198,16 +277,22 @@ export function TravelProvider({ children }) {
   // Complete Booking
   const completeBooking = useCallback(
     (guestDetails, totalAmount) => {
-      const bookingId = `BK-2027-${Math.floor(5000 + Math.random() * 4800)}`;
+      if (!user) {
+        addToast('Please login to complete booking.', 'error');
+        return null;
+      }
+
+      const bookingId = `BK-${user.id}-${Date.now()}`;
 
       const booking = {
         id: bookingId,
+        userId: user.id,
         itemType: checkoutItem.itemType,
         title: checkoutItem.title,
         location: checkoutItem.location,
         dateRange: checkoutItem.dateRange,
         guests: checkoutItem.guests,
-        total: totalAmount,
+        total: Number(totalAmount),
         status: 'Confirmed',
         bookedAt: new Date().toISOString().slice(0, 10),
         image: checkoutItem.image,
@@ -216,30 +301,29 @@ export function TravelProvider({ children }) {
       };
 
       setBookings((prev) => [booking, ...prev]);
-
       setLastBooking(booking);
 
       addToast(`Booking ${bookingId} confirmed!`, 'success');
 
       return booking;
     },
-    [checkoutItem, addToast]
+    [user, checkoutItem, addToast]
   );
 
-  // Cancel Booking
+  // Cancel Booking - only current user's booking
   const cancelBooking = useCallback(
     (bookingId) => {
       setBookings((prev) =>
-        prev.map((b) =>
-          b.id === bookingId
-            ? { ...b, status: 'Cancelled' }
-            : b
+        prev.map((booking) =>
+          booking.id === bookingId && booking.userId === user?.id
+            ? { ...booking, status: 'Cancelled' }
+            : booking
         )
       );
 
       addToast(`Booking ${bookingId} marked as cancelled.`, 'info');
     },
-    [addToast]
+    [user, addToast]
   );
 
   return (
@@ -249,19 +333,26 @@ export function TravelProvider({ children }) {
         login,
         register,
         logout,
+
         favorites,
         toggleFavorite,
+
         trips,
         setTrips,
+
         bookings,
         cancelBooking,
+
         currentItinerary,
         createItinerary,
         saveItineraryToTrips,
+
         checkoutItem,
         startCheckout,
+
         lastBooking,
         completeBooking,
+
         toasts,
         addToast,
       }}
