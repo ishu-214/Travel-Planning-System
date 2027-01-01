@@ -477,6 +477,143 @@
   margin-bottom: 26px;
 }
 
+/* Scoped Login Page Compact & Centered Layout */
+.login-page {
+  min-height: calc(100vh - var(--navbar-height));
+  grid-template-columns: 1fr 1fr;
+}
+
+.login-page .auth-visual {
+  align-items: center;
+  justify-content: center;
+  padding: 36px 32px;
+}
+
+.login-page .auth-visual-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(6, 24, 56, 0.62) 0%,
+    rgba(10, 37, 88, 0.56) 50%,
+    rgba(6, 24, 56, 0.72) 100%
+  );
+}
+
+.login-page .auth-visual-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  max-width: 440px;
+  width: 100%;
+}
+
+.login-page .hero-badge {
+  margin-bottom: 0;
+  padding: 6px 14px;
+  font-size: 12.5px;
+}
+
+.login-page .auth-visual-content h2 {
+  font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+  line-height: 1.22;
+  margin: 0;
+}
+
+.login-page .auth-visual-content p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  max-width: 400px;
+  margin: 0;
+}
+
+.login-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 20px;
+  padding-top: 6px;
+  font-size: 13.5px;
+  color: #dbeafe;
+}
+
+.login-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-page .auth-form-panel {
+  padding: 28px 32px;
+}
+
+.login-page .auth-card {
+  max-width: 420px;
+  padding: 28px 30px;
+}
+
+.login-page .auth-card h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.login-page .auth-card > p {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-form-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.login-forgot-link {
+  font-size: 12.5px;
+  color: var(--primary-600);
+  font-weight: 600;
+}
+
+.login-forgot-link:hover {
+  text-decoration: underline;
+}
+
+.login-remember-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.login-submit-btn {
+  padding: 12px 22px;
+}
+
+.login-signup-prompt {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.login-signup-link {
+  color: var(--primary-600);
+  font-weight: 700;
+}
+
+.login-signup-link:hover {
+  text-decoration: underline;
+}
+
 /* ===== DESTINATION DETAILS ===== */
 .detail-hero {
   position: relative;
@@ -722,6 +859,18 @@
   .auth-visual {
     display: none;
   }
+  .login-page {
+    min-height: auto;
+    grid-template-columns: 1fr;
+  }
+  .login-page .auth-visual {
+    display: flex;
+    min-height: 240px;
+    padding: 36px 24px;
+  }
+  .login-page .auth-form-panel {
+    padding: 28px 24px 36px;
+  }
 }
 
 @media (max-width: 680px) {
@@ -748,5 +897,24 @@
   .planner-card,
   .auth-card {
     padding: 22px;
+  }
+  .login-page .auth-visual {
+    min-height: 200px;
+    padding: 28px 18px;
+  }
+  .login-page .auth-visual-content {
+    gap: 10px;
+  }
+  .login-page .auth-visual-content h2 {
+    font-size: 1.5rem;
+  }
+  .login-page .auth-visual-content p {
+    font-size: 13.5px;
+  }
+  .login-page .auth-form-panel {
+    padding: 20px 16px 28px;
+  }
+  .login-page .auth-card {
+    padding: 22px 20px;
   }
 }
