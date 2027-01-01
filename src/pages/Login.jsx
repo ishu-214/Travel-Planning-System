@@ -54,14 +54,14 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page fade-in">
+    <div className="auth-page login-page fade-in">
       <div className="auth-visual">
         <img src={santoriniImg} alt="Santorini cliffside view" />
 
         <div className="auth-visual-overlay" />
 
         <div className="auth-visual-content">
-          <div className="hero-badge" style={{ marginBottom: 18 }}>
+          <div className="hero-badge">
             <Sparkles size={14} />
             Welcome Back to TravelAI
           </div>
@@ -73,32 +73,13 @@ export default function Login() {
             access real-time booking confirmations in one calm dashboard.
           </p>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: 18,
-              fontSize: 13.5,
-              color: '#dbeafe',
-            }}
-          >
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
+          <div className="login-trust-row">
+            <span className="login-trust-item">
               <ShieldCheck size={16} color="#93c5fd" />
               Secure Sign-In
             </span>
 
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
+            <span className="login-trust-item">
               <Compass size={16} color="#93c5fd" />
               Synced Across Devices
             </span>
@@ -114,14 +95,7 @@ export default function Login() {
             Enter your credentials to access your trips and bookings.
           </p>
 
-          <form
-            onSubmit={handleSubmit}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 18,
-            }}
-          >
+          <form onSubmit={handleSubmit} className="login-form">
             <div className="form-group">
               <label htmlFor="login-email" className="form-label">
                 Email Address
@@ -145,13 +119,7 @@ export default function Login() {
             </div>
 
             <div className="form-group">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
+              <div className="login-form-label-row">
                 <label htmlFor="login-password" className="form-label">
                   Password
                 </label>
@@ -159,11 +127,7 @@ export default function Login() {
                 <a
                   href="#reset"
                   onClick={(e) => e.preventDefault()}
-                  style={{
-                    fontSize: 12.5,
-                    color: 'var(--primary-600)',
-                    fontWeight: 600,
-                  }}
+                  className="login-forgot-link"
                 >
                   Forgot password?
                 </a>
@@ -186,16 +150,7 @@ export default function Login() {
               </div>
             </div>
 
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                fontSize: 13.5,
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-              }}
-            >
+            <label className="login-remember-label">
               <input
                 type="checkbox"
                 checked={remember}
@@ -209,29 +164,16 @@ export default function Login() {
 
             <button
               type="submit"
-              className="btn btn-primary btn-lg btn-block"
+              className="btn btn-primary btn-lg btn-block login-submit-btn"
             >
               Sign In
               <ArrowRight size={17} />
             </button>
           </form>
 
-          <p
-            style={{
-              marginTop: 24,
-              textAlign: 'center',
-              fontSize: 14,
-              color: 'var(--text-muted)',
-            }}
-          >
+          <p className="login-signup-prompt">
             New to TravelAI?{' '}
-            <Link
-              to="/register"
-              style={{
-                color: 'var(--primary-600)',
-                fontWeight: 700,
-              }}
-            >
+            <Link to="/register" className="login-signup-link">
               Create an account
             </Link>
           </p>
